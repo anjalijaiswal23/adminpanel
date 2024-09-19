@@ -1,7 +1,13 @@
-import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import heroImg from "../../assets/hero.png"
 
 const LoginPage = () => {
+  const navigate = useNavigate();
+
+  const onLoginClick = (event) => {
+    event.preventDefault();
+    navigate('/upload');
+  };
   return (
     <div className="container-fluid vh-100">
       <div className="row h-100">
@@ -47,7 +53,7 @@ const LoginPage = () => {
                 </div>
                 <label href="#" className="form-check-label">Forgot Password?</label>
               </div>
-              <button type="submit" className="btn btn-primary w-100">LOGIN</button>
+              <button type="submit" onClick={onLoginClick} className="btn btn-primary w-100">LOGIN</button>
             </form>
           </div>
         </div>
