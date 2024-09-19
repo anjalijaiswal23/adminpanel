@@ -1,5 +1,8 @@
+
+import logging
+from configs import logging_config  # Ensure this imports the logging configuration
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request, status 
+from fastapi import FastAPI, HTTPException, Request, status
 from os import listdir
 from os.path import isfile, join
 import importlib
@@ -7,19 +10,32 @@ from pydantic import BaseModel
 from fastapi.responses import JSONResponse
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.exceptions import RequestValidationError
+from contextlib import asynccontextmanager
 
-# Create server app for api
-app = FastAPI()
+# Import MySQLConnection
+from util.mysql_connection import mysql_connection
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup event
+    mysql_connection.check_connection()
+    yield
+    # No specific shutdown event needed for now
+
+# Create server app for api with lifespan context
+app = FastAPI(lifespan=lifespan)
 
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    print('Validation Error ',exc.errors())
+    print('Validation Error ', exc.errors())
     errors = [{"field": e["loc"][-1], "error": e["msg"]} for e in exc.errors()]
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content={"errors": errors},
     )
+
+
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
@@ -27,6 +43,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     if type(err) == 'dict':
         err = err.get('message', err)
     return JSONResponse(content={"errors": err, "data": {}}, status_code=exc.status_code)
+
 
 
 @app.get('/ping')
@@ -49,6 +66,7 @@ for route_file in route_files:
 
 
 
-
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=5050)
+    # Use this instead of uvicorn.run
+    import os
+    os.system("uvicorn main:app --host 0.0.0.0 --port 5050 --reload")
