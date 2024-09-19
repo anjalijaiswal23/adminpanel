@@ -1,0 +1,54 @@
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request, status 
+from os import listdir
+from os.path import isfile, join
+import importlib
+from pydantic import BaseModel
+from fastapi.responses import JSONResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.exceptions import RequestValidationError
+
+# Create server app for api
+app = FastAPI()
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    print('Validation Error ',exc.errors())
+    errors = [{"field": e["loc"][-1], "error": e["msg"]} for e in exc.errors()]
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content={"errors": errors},
+    )
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    err = exc.detail
+    if type(err) == 'dict':
+        err = err.get('message', err)
+    return JSONResponse(content={"errors": err, "data": {}}, status_code=exc.status_code)
+
+
+@app.get('/ping')
+async def process_query():
+    try:
+        return JSONResponse(status_code=200, content={'data': "pong"})
+    except Exception as e:
+        return JSONResponse(status_code=500, content={'data': str(e)})
+
+
+
+# Dynamically import all route files from the routes directory
+routes_dir = "api/routers"
+route_files = [f for f in listdir(routes_dir) if isfile(join(routes_dir, f)) and f.endswith(".py")]
+
+for route_file in route_files:
+    module_name = f"api.routers.{route_file[:-3]}"  # Strip ".py" extension
+    route_module = importlib.import_module(module_name)
+    app.include_router(route_module.router)
+
+
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=5050)
