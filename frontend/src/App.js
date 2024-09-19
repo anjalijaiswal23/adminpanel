@@ -6,7 +6,7 @@ import PDFUploader from './Components/upload/PDFUploader;';
 function App() {
   return (
     <div className="App">
-      {/* <LoginPage/> */}
+      <LoginPage/>
       <PDFUploader/>
     </div>
   );

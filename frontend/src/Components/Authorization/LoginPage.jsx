@@ -9,18 +9,18 @@ const LoginPage = () => {
           <img
             src={heroImg}
             alt="Login illustration"
-            className="img-fluid max-width-400"
+            className="img-fluid max-width-400 w-50"
           />
         </div>
         <div className="col-md-6 d-flex align-items-center justify-content-center">
           <div className="p-4 w-75">
-            <h2 className="card-title text-center mb-4">Login into Your Account</h2>
+            <p className="card-title text-center mb-4">Login into Your Account</p>
             <form>
               <div className="mb-3">
                 <label htmlFor="email" className="form-label">Email ID</label>
                 <input
                   type="email"
-                  className="form-control"
+                  className="form-control form-control-lg"
                   id="email"
                   placeholder="Email"
                 />
@@ -29,7 +29,7 @@ const LoginPage = () => {
                 <label htmlFor="password" className="form-label">Password</label>
                 <input
                   type="password"
-                  className="form-control"
+                  className="form-control form-control-lg"
                   id="password"
                   placeholder="Password"
                 />
@@ -45,7 +45,7 @@ const LoginPage = () => {
                     Keep Me Signed In
                   </label>
                 </div>
-                <a href="#" className="text-decoration-none">Forgot Password?</a>
+                <label href="#" className="form-check-label">Forgot Password?</label>
               </div>
               <button type="submit" className="btn btn-primary w-100">LOGIN</button>
             </form>
