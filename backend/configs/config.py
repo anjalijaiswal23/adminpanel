@@ -5,5 +5,5 @@
 MYSQL_HOST = "localhost"                                                                                                                                                                                                                                               
 MYSQL_USER = "root"                                                                                                                                                                                                                                               
 MYSQL_PASSWORD = ""                                                                                                                                                                                                                                       
-MYSQL_DATABASE = "test"                                                                                                                                                                                                                                       
+MYSQL_DATABASE = "tech_translate"                                                                                                                                                                                                                                       
                              

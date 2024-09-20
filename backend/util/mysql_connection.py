@@ -1,7 +1,5 @@
-
 import logging
-import mysql.connector
-from mysql.connector import pooling
+import aiomysql  # Ensure aiomysql is imported
 from configs import config
 
 # Get the custom logger
@@ -9,23 +7,24 @@ logger = logging.getLogger(__name__)
 
 class MySQLConnection:
     def __init__(self):
-        """Initializes the MySQLConnection object with a connection pool.
+        self.pool = None  # Initialize pool to None
 
-        The pool size is set to 5 and the reset session is set to True.
-        The connection pool is created with the config parameters from
-        the configs module.
-        """
-        self.pool = pooling.MySQLConnectionPool(
-            pool_name="mypool",
-            pool_size=5,
-            pool_reset_session=True,
-            host=config.MYSQL_HOST,
-            database=config.MYSQL_DATABASE,
-            user=config.MYSQL_USER,
-            password=config.MYSQL_PASSWORD
-        )
+    async def init_pool(self):
+        """Initializes the connection pool."""
+        try:
+            self.pool = await aiomysql.create_pool(
+                host=config.MYSQL_HOST,
+                db=config.MYSQL_DATABASE,  # Change 'database' to 'db'
+                user=config.MYSQL_USER,
+                password=config.MYSQL_PASSWORD,
+                minsize=1,
+                maxsize=5
+            )
+            logger.info("MySQL connection pool initialized.")
+        except Exception as e:
+            logger.error(f"Error initializing MySQL connection pool: {e}")
 
-    def execute_query(self, query, params=None):
+    async def execute_query(self, query, params=None):
         """Executes a query on the database and returns the result.
 
         Parameters:
@@ -35,33 +34,27 @@ class MySQLConnection:
         Returns:
             list: The result of the query as a list of dictionaries.
         """
-        connection = self.pool.get_connection()
-        cursor = connection.cursor(dictionary=True)
-        try:
-            cursor.execute(query, params)
-            result = cursor.fetchall()
-            connection.commit()
-        except mysql.connector.Error as err:
-            logger.error(f"Error: {err}")
-            result = None
-        finally:
-            cursor.close()
-            connection.close()
-        return result
+        async with self.pool.acquire() as connection:
+            async with connection.cursor(aiomysql.DictCursor) as cursor:
+                try:
+                    await cursor.execute(query, params)
+                    result = await cursor.fetchall()
+                    await connection.commit()
+                    return result
+                except aiomysql.Error as err:
+                    logger.error(f"Error executing query: {err}")
+                    return None
 
-    def check_connection(self):
-        """Checks if the MySQL connection is established.
-
-        Tries to get a connection from the connection pool and close it.
-        If the connection is established, logs an info message.
-        If not, logs a warning message with the error.
-        """
+    async def check_connection(self):
+        """Checks if the MySQL connection is established."""
         try:
-            connection = self.pool.get_connection()
-            connection.close()
-            logger.info("MySQL connection is established.")
-        except mysql.connector.Error as err:
+            async with self.pool.acquire() as connection:
+                logger.info("MySQL connection is established.")
+        except aiomysql.Error as err:
             logger.warning(f"Error connecting to MySQL: {err}")
 
 # Instantiate the MySQLConnection object
 mysql_connection = MySQLConnection()
+
+async def init_db():
+    await mysql_connection.init_pool()
