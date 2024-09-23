@@ -53,7 +53,7 @@ const LoginPage = () => {
                 </div>
                 <label href="#" className="form-check-label">Forgot Password?</label>
               </div>
-              <button type="submit" onClick={onLoginClick} className="btn btn-primary w-100">LOGIN</button>
+              <button type="submit" onClick={onLoginClick} className="btn btn-primary mt-4 w-100">LOGIN</button>
             </form>
           </div>
         </div>
