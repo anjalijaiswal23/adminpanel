@@ -11,6 +11,8 @@ from fastapi.responses import JSONResponse
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.exceptions import RequestValidationError
 from contextlib import asynccontextmanager
+from api.middlewares.jwt_middleware import JWTMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 
 # Import MySQLConnection
 from util.mysql_connection import mysql_connection
@@ -18,12 +20,43 @@ from util.mysql_connection import mysql_connection
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup event
-    mysql_connection.check_connection()
+    await mysql_connection.init_pool()  # Ensure the pool is initialized
+    await mysql_connection.check_connection()
     yield
     # No specific shutdown event needed for now
 
 # Create server app for api with lifespan context
 app = FastAPI(lifespan=lifespan)
+
+
+# Add CORS middleware if your API is accessed from external domains
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Change this to specific domains if needed
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Add the JWT middleware
+app.add_middleware(JWTMiddleware)
+
+
+# Optional: Define a startup event (if needed, like for openapi modification)
+# @app.on_event("startup")
+# async def startup():
+#     openapi_schema = app.openapi()
+#     openapi_schema["components"]["securitySchemes"]["bearerAuth"] = {
+#         "type": "http",
+#         "scheme": "bearer",
+#         "bearerFormat": "JWT"
+#     }
+#     for path in openapi_schema["paths"].values():
+#         for method in path.values():
+#             method["security"] = [{"bearerAuth": []}]
+#     app.openapi_schema = openapi_schema
+
 
 
 @app.exception_handler(RequestValidationError)

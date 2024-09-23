@@ -11,3 +11,6 @@ starlette
 typing_extensions
 uvicorn
 mysql-connector-python
+passlib
+jwt
+bcrypt
