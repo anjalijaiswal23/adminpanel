@@ -1,13 +1,30 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import heroImg from "../../assets/hero.png"
+import heroImg from "../../assets/hero.png";
+import { AuthLogin } from '../../api/auth';
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const onLoginClick = (event) => {
+  const onLoginClick = async (event) => {
     event.preventDefault();
-    navigate('/upload');
+    setErrorMessage(''); 
+
+    try {
+      const response = await AuthLogin({ email, password });
+      if (response.success) {
+        navigate('/upload');
+      } else {
+        setErrorMessage(response.message || 'Login failed. Please try again.');
+      }
+    } catch (error) {
+      setErrorMessage('An error occurred. Please try again later.');
+    }
   };
+
   return (
     <div className="container-fluid vh-100">
       <div className="row h-100">
@@ -21,6 +38,7 @@ const LoginPage = () => {
         <div className="col-md-6 d-flex align-items-center justify-content-center">
           <div className="p-4 w-75">
             <p className="card-title text-center mb-4">Login into Your Account</p>
+            {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
             <form>
               <div className="mb-3">
                 <label htmlFor="email" className="form-label">Email ID</label>
@@ -29,6 +47,8 @@ const LoginPage = () => {
                   className="form-control form-control-lg"
                   id="email"
                   placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className="mb-3">
@@ -38,6 +58,8 @@ const LoginPage = () => {
                   className="form-control form-control-lg"
                   id="password"
                   placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
               <div className="d-flex justify-content-between align-items-center mb-3">
@@ -51,7 +73,7 @@ const LoginPage = () => {
                     Keep Me Signed In
                   </label>
                 </div>
-                <label href="#" className="form-check-label">Forgot Password?</label>
+                <label className="form-check-label" href="#">Forgot Password?</label>
               </div>
               <button type="submit" onClick={onLoginClick} className="btn btn-primary mt-4 w-100">LOGIN</button>
             </form>
