@@ -1,4 +1,4 @@
-const BASE_URL = "http://0.0.0.0:5050"; 
+const BASE_URL = "https://t9g91z87-5050.inc1.devtunnels.ms"; 
 
 // Endpoints for all the REST APIs
 const endpoints = {
