@@ -3,8 +3,9 @@ from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from datetime import datetime, timedelta
 from configs.logging_config import logger
+from configs.config import *
 
-SECRET_KEY = "qwertyuiopasdfghjklzxcvbnm"
+# SECRET_KEY = "qwertyuiopasdfghjklzxcvbnm"
 ALGORITHM = "HS256"
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -30,7 +31,7 @@ class JWTConfig:
         """
         try:
             logger.info(f"Decoding JWT token: {token}")
-            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=[ALGORITHM])
             logger.info(f"Decoded payload: {payload}")
             return payload.get("sub")
         except jwt.ExpiredSignatureError:
@@ -76,10 +77,10 @@ class JWTConfig:
         logger.info(f"Creating JWT token for user ID: {user_id}")
         try:
             to_encode = {
-                "exp": datetime.utcnow() + timedelta(minutes=8600),
+                "exp": datetime.utcnow() + timedelta(days = JWT_EXPIRATION_TIME_IN_DAY),
                 "sub": user_id
             }
-            token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+            token = jwt.encode(to_encode, JWT_SECRET_KEY, algorithm=ALGORITHM)
             logger.info(f"Generated JWT token: {token}")
             return token
         except Exception as e:
