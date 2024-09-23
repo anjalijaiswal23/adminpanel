@@ -2,7 +2,8 @@ import './App.scss';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { BrowserRouter as Router, Routes, Route} from 'react-router-dom';
 import LoginPage from './Components/Authorization/LoginPage';
-import PDFUploader from './Components/upload/PDFUploader;';
+import PDFUploader from './Components/upload/PDFUploader';
+import PDFEditor from './Components/FileViewer/Fileview';
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LoginPage />} />
           <Route path="/upload" element={<PDFUploader />} />
+          <Route path="/edit-pdf" element={<PDFEditor />} />
         </Routes>
       </div>
     </Router>

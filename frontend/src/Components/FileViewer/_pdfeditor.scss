@@ -1,0 +1,210 @@
+.pdf-editor {
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #E8E8E8;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 70px;
+    background-color: white;
+    border-bottom: 1px solid #e0e0e0;
+
+    .title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #8e44ad;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+
+      button {
+        padding: 9px 22px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        &.btn-secondary {
+          background-color: unset;
+          color: #5a5959;
+        }
+
+        &.btn-primary {
+          background-color: #8e44ad;
+          color: white;
+        }
+      }
+    }
+  }
+
+  .main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+
+    .sidebar {
+      width: 200px;
+      background-color: #939393;
+      border-right: 1px solid #e0e0e0;
+      overflow-y: auto;
+      position: relative;
+
+      .close-sidebar {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      .page-thumbnails {
+        padding: 20px 10px;
+        img{
+         background-size: cover;  
+        max-width: 100px;
+        object-fit: cover;
+        }
+        .thumbnail {
+          height: 221px;
+          background-color: white;
+          border: 1px solid #e0e0e0;
+          margin-bottom: 10px;
+          padding: 10px;
+          cursor: pointer;
+
+          &:hover {
+            border-color: #8e44ad;
+          }
+        }
+      }
+    }
+
+    .editor-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+
+      .toolbar-box {
+        background-color: #fff;
+        width: fit-content;
+        margin-top: 30px;
+        margin-left: auto;
+        margin-right: auto;
+        margin-bottom: 30px;
+        border-radius: 9px;
+
+        .toolbar {
+          justify-content: center;
+          padding: 8px;
+          display: flex;
+          gap: 10px;
+          .tool-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background-color: #fff;
+            border-right: 1px solid #e0e0e0;
+            border-left: unset;
+            border-top: unset;
+            border-bottom: unset;
+            cursor: pointer;
+
+            &:hover {
+              background-color: #e0e0e0;
+            }
+          }
+        }
+      }
+
+      .pdf-content {
+        flex: 1;
+        display: flex;
+        position: relative;
+        justify-content: space-around;
+
+        .left-tools {
+          position: absolute;
+          left: 70px;
+          top: 25%;
+          transform: translateY(-50%);
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+
+          .tool-btn {
+            width: 62px;
+            height: 62px;
+            display: flex;
+            justify-content: center;
+            padding: 26px;
+            align-items: center;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 25%;
+            cursor: pointer;
+
+            &:hover {
+              background-color: #f0f0f0;
+            }
+          }
+        }
+
+        .pdf-page {
+          width: 80%;
+          // margin: 20px;
+          background-color: white;
+          box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+
+          .pdf-placeholder {
+            color: #999;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .pdf-editor {
+    .main-content {
+      flex-direction: column;
+
+      .sidebar {
+        width: 100%;
+        height: 100px;
+
+        .page-thumbnails {
+          display: flex;
+          overflow-x: auto;
+          padding: 10px;
+
+          .thumbnail {
+            min-width: 100px;
+            margin-right: 10px;
+          }
+        }
+      }
+
+      .editor-area .pdf-content .left-tools {
+        position: static;
+        flex-direction: row;
+        justify-content: center;
+        margin-bottom: 10px;
+        transform: none;
+      }
+    }
+  }
+}
