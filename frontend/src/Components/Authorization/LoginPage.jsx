@@ -2,35 +2,32 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import heroImg from "../../assets/hero.png";
 import { AuthLogin } from '../../api/auth';
+import { ToastManager } from '../CommonToaster/Toastify';
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
 
   const onLoginClick = async (event) => {
     event.preventDefault();
-    setErrorMessage('');
   
     try {
       const payload = {
-        email: email, 
-        password: password, 
+        email: email,
+        password: password,
       };
-  
-      console.log(payload, "Logging payload");
-  
+
       const response = await AuthLogin(payload);
-  
-      if (response?.success) {
+      if (response.status === 200) {
+        ToastManager.success(response.message);
         navigate('/upload');
       } else {
-        setErrorMessage(response.message || 'Login failed. Please try again.');
+        ToastManager.error(response.message);
       }
     } catch (error) {
-      console.error(error); // Log the error for debugging
-      setErrorMessage('An error occurred. Please try again later.');
+      console.error(error);
+      ToastManager.error('An error occurred. Please try again later.');
     }
   };
   
@@ -48,7 +45,6 @@ const LoginPage = () => {
         <div className="col-md-6 d-flex align-items-center justify-content-center">
           <div className="p-4 w-75">
             <p className="card-title text-center mb-4">Login into Your Account</p>
-            {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
             <form>
               <div className="mb-3">
                 <label htmlFor="email" className="form-label">Email ID</label>
