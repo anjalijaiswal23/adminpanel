@@ -1,9 +1,14 @@
+from dotenv import load_dotenv
+import os
+
 # Config Details
 
-
-# MySQL Configuration                                                                                                                                                                                                                                                        
-MYSQL_HOST = "localhost"                                                                                                                                                                                                                                               
-MYSQL_USER = "root"                                                                                                                                                                                                                                               
-MYSQL_PASSWORD = ""                                                                                                                                                                                                                                       
-MYSQL_DATABASE = "tech_translate"                                                                                                                                                                                                                                       
+# Load environment variables from .env file
+load_dotenv()                                                                                                                                                                                                                                    
                              
+
+# MySQL Configuration
+MYSQL_HOST = os.getenv("MYSQL_HOST")
+MYSQL_USER = os.getenv("MYSQL_USER")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE")
