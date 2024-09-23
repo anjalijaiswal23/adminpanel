@@ -9,3 +9,15 @@ router = APIRouter(tags=["Login"])
 async def login(body: LoginRequest, current_user: dict = Depends(get_current_user)):
     print("current_user:::", current_user)
     return await login_user(body)
+
+@router.post("/invite_user", description="Endpoint to invite a user")
+async def invite_user(body: InviteUserRequest, current_user: dict = Depends(get_current_user)):
+    return await send_invite_user(body, current_user)
+
+@router.get("/verify_invited_user", description="Endpoint to invite a user")
+async def verify_invite(token:str):
+    return await verify_user_invitation(token)
+
+@router.post("/set_password", description="Endpoint to invite a user")
+async def set_user_password(body: SetPassword, current_user: dict = Depends(get_current_user)):
+    return await set_new_password(body, current_user)
