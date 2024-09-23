@@ -11,19 +11,29 @@ const LoginPage = () => {
 
   const onLoginClick = async (event) => {
     event.preventDefault();
-    setErrorMessage(''); 
-
+    setErrorMessage('');
+  
     try {
-      const response = await AuthLogin({ email, password });
-      if (response.success) {
+      const payload = {
+        email: email, 
+        password: password, 
+      };
+  
+      console.log(payload, "Logging payload");
+  
+      const response = await AuthLogin(payload);
+  
+      if (response?.success) {
         navigate('/upload');
       } else {
         setErrorMessage(response.message || 'Login failed. Please try again.');
       }
     } catch (error) {
+      console.error(error); // Log the error for debugging
       setErrorMessage('An error occurred. Please try again later.');
     }
   };
+  
 
   return (
     <div className="container-fluid vh-100">
