@@ -20,6 +20,13 @@ const LoginPage = () => {
 
       const response = await AuthLogin(payload);
       if (response.status === 200) {
+      localStorage.setItem('token', response.data.token);
+      localStorage.setItem('user', JSON.stringify({
+        uuid: response.data.uuid,
+        email: response.data.email,
+        role: response.data.role,
+      }));
+
         ToastManager.success(response.message);
         navigate('/upload');
       } else {
