@@ -1,8 +1,11 @@
-const BASE_URL = "https://t9g91z87-5050.inc1.devtunnels.ms"; 
+const baseUrl = window.location.origin;
+const apiUrl = `${baseUrl}/backend/api/v1`;
 
 // Endpoints for all the REST APIs
 const endpoints = {
-  loginApi:()=> `${BASE_URL}/login`,
+  loginApi:()=> `${apiUrl}/login`,
+  setpassword:()=> `${apiUrl}/set_password`
 };
 
 export default endpoints;
+
