@@ -8,12 +8,15 @@ import PDFEditor from './Components/FileViewer/Fileview';
 import { ToastContainer } from 'react-toastify';
 import RequireAuth from './Components/Authorization/RequireAuth';
 import { checkAuth } from './Components/Utils/Auth';
+import SetPassword from './Components/Authorization/SetPassword';
+import AdminPanel from './Components/upload/AdminPanel';
+
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     const verifyAuth = async () => {
-      const loggedIn = await checkAuth(); 
+      const loggedIn = await checkAuth();
       setIsAuthenticated(loggedIn);
     };
 
@@ -26,21 +29,31 @@ const App = () => {
         <ToastContainer />
         <Routes>
           <Route path="/" element={isAuthenticated ? <Navigate to="/upload" /> : <LoginPage />} />
-          <Route 
-            path="/upload" 
+
+          <Route
+            path="/upload"
             element={
               <RequireAuth>
-                <PDFUploader />
+                <AdminPanel/>
+                {/* <PDFUploader /> */}
               </RequireAuth>
-            } 
+            }
           />
-          <Route 
-            path="/edit-pdf" 
+                    <Route
+            path="/set_password"
+            element={
+              <RequireAuth>
+               <SetPassword/>
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/edit-pdf"
             element={
               <RequireAuth>
                 <PDFEditor />
               </RequireAuth>
-            } 
+            }
           />
         </Routes>
       </div>
