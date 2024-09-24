@@ -23,10 +23,15 @@ class JWTMiddleware(BaseHTTPMiddleware):
         logger.info(f"Processing request path: {request.url.path}")
 
         # List of paths to bypass JWT validation
-        exempt_paths = ["/login", "/signup"]
+        exempt_paths = ["/ping", "/login", "/signup", "/verify_invited_user"]
 
+        print("request.url.path::::::::::::", request.url.path)
+        
+        is_exempt = request.url.path[len("/backend/api/v1"):] in exempt_paths
+        print("is_exempt::", is_exempt)
+        
         # Check if the current request path is exempt from token validation
-        if request.url.path in exempt_paths:
+        if is_exempt:
             logger.info(f"Bypassing JWT validation for path: {request.url.path}")
             return await call_next(request)
 
