@@ -23,15 +23,15 @@ class User:
             return None
 
     @staticmethod
-    async def create_invitation(email, token, created_by):
+    async def create_invitation(email,first_name,last_name, token, created_by):
         try:
             # Set expiration time (e.g., 1 days from now)
             expires_at = int(time.time()) + INIVITION_EXPRY_TIME_IN_DAY * 24 * 60 * 60
             created_at = int(time.time())
 
             query = f"""
-            INSERT INTO invitations (email, token, expires_at, created_at, created_by)
-            VALUES ('{email}', '{token}', {expires_at}, {created_at}, {created_by})
+            INSERT INTO invitations (email, token, expires_at, created_at, created_by, first_name, last_name)
+            VALUES ('{email}', '{token}', {expires_at}, {created_at}, {created_by}, '{first_name}', '{last_name}')
             """
             await mysql_connection.execute_query(query)
             return {
@@ -47,7 +47,7 @@ class User:
     
     @staticmethod
     async def fetch_verification_token(token):
-        query = f"SELECT * FROM invitations WHERE token = '{token}'"  # Use single quotes for string values
+        query = f"SELECT * FROM invitations WHERE token = '{token}' order by created_at desc limit 1"  # Use single quotes for string values
         result = await mysql_connection.execute_query(query)  # Make sure this function is async
         if len(result) > 0:
             return result[0]
@@ -67,10 +67,10 @@ class User:
     
 
     @staticmethod
-    async def create_user(email, uuid):
+    async def create_user(email,first_name, last_name,  uuid):
         try:
             created_at = int(time.time())
-            query = f"""INSERT INTO users (uuid, email,created_at) VALUES ('{uuid}', '{email}', {created_at})"""
+            query = f"""INSERT INTO users (uuid,first_name, last_name, email,created_at) VALUES ('{uuid}','{first_name}','{last_name}', '{email}', {created_at})"""
             res = await mysql_connection.execute_query(query)
             return res
         except Exception as e:

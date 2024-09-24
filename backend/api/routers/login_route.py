@@ -6,8 +6,7 @@ from api.middlewares.jwt_middleware import get_current_user
 router = APIRouter(tags=["Login"])
 
 @router.post("/login", description="Endpoint for login")
-async def login(body: LoginRequest, current_user: dict = Depends(get_current_user)):
-    print("current_user:::", current_user)
+async def login(body: LoginRequest):
     return await login_user(body)
 
 @router.post("/invite_user", description="Endpoint to invite a user")

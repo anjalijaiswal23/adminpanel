@@ -8,6 +8,8 @@ class LoginRequest(BaseModel):
 
 class InviteUserRequest(BaseModel):
     email: str
+    first_name:str
+    last_name: str
 
 class VerifyInvitedUser(BaseModel):
     token: str

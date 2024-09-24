@@ -6,6 +6,8 @@ from configs.logging_config import logger
 from configs.jwt_config import JWTConfig
 from api.models.user import User
 from passlib.context import CryptContext
+from util.mail_templates import *
+from configs.config import DOMAIN_WITH_URL
 from util.mailer import mailer
 import uuid
 import time 
@@ -74,28 +76,57 @@ async def login_user(body):
 
 async def send_invite_user(body, current_user):
     email = body.email
-    logger.info(f"Starting invite process for user.{email}")
+    first_name = body.first_name
+    last_name = body.last_name
+    logger.info(f"Starting invite process for user: {email}")
     print("current_user::", current_user)
 
-    # Check if the user exists
-    user_detail = await User.check_if_user_exist(email)
+    try:
+        # Check if the user exists
+        user_detail = await User.check_if_user_exist(email)
+        
+        if user_detail:
+            logger.warning(f"User with this email {email} already exists.")
+            return send_response(
+                message="User already exists, please sign in.",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
 
-    if user_detail:
-        logger.warning(f"User with this email {email} is exist.")
+        # Hash the email
+        hashed_email = pwd_context.hash(email, "bcrypt")
+
+        # Create an invitation
+        user_detail = await User.create_invitation(email, first_name, last_name, hashed_email, current_user['id'])
+
+        # Generate the verification URL
+        verify_url = f"{DOMAIN_WITH_URL}/verify_invited_user?token={hashed_email}"
+        print("verify_url:::::", verify_url)
+        try:
+            email_body = ACCEPT_INVITATION.format(verify_url=verify_url)
+            logger.info(":::Email content generated successfully::::")
+        except Exception as e:
+            logger.info(e)
+
+        # Send the email
+        try:
+            mailer.send_email_with_smtp(email, "Accept Invitation For Tech Translate", email_body)
+            logger.info(f"Email sent successfully to {email}")
+        except Exception as email_error:
+            logger.error(f"Failed to send email to {email}: {str(email_error)}")
+            return send_response(
+                message="Failed to send email invitation.",
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        logger.info(f"User {email} invited successfully.")
+        return send_response(user_detail, message="User Invited successfully", status_code=status.HTTP_200_OK)
+
+    except Exception as e:
+        logger.error(f"An error occurred during the invitation process for {email}: {str(e)}")
         return send_response(
-            message="User already exist, please sign in.",
-            status_code=status.HTTP_400_BAD_REQUEST
+            message="An error occurred while inviting the user.",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
-    
-    hashed_email = pwd_context.hash(email,"bcrypt")
-
-    user_detail = await User.create_invitation(email, hashed_email, current_user['id'])
-    subject = "TESTING"
-    body = "TESTING"
-    # mailer.send_email(email, subject, body)
-
-    logger.info(f"successfully invited the user: {email}")
-    return send_response(user_detail, message="User Invited successfully", status_code=status.HTTP_200_OK)
 
 
 async def verify_user_invitation(token):
@@ -129,8 +160,9 @@ async def verify_user_invitation(token):
     # Create JWT token
     jwt_token = await JWTConfig.create_jwt_token(generated_uuid)
     logger.info(f"User succesfully verified: {invitated_user_details['email']}")
-    res = await User.create_user(invitated_user_details['email'], generated_uuid)
+    res = await User.create_user(invitated_user_details['email'],invitated_user_details['first_name'], invitated_user_details['last_name'], generated_uuid)
     print("res:::", res)
+    
     response_data = {
         "Token": jwt_token,
         "email": invitated_user_details['email'],
@@ -156,7 +188,5 @@ async def set_new_password(body, current_user):
     
     password_hashed = pwd_context.hash(password, "bcrypt")
     res = await User.set_user_password(email, password_hashed)
-    print ("res::::", res)
     
-    logger.info(f"successfully invited the user: {email}")
-    return send_response(user_detail, message="User Invited successfully", status_code=status.HTTP_200_OK)
+    return send_response(user_detail, message="Password changed successfully", status_code=status.HTTP_200_OK)

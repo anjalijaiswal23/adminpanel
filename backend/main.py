@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 from api.middlewares.jwt_middleware import JWTMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 
+end_point_prefix = "/backend/api/v1"
 # Import MySQLConnection
 from util.mysql_connection import mysql_connection
 
@@ -43,22 +44,6 @@ app.add_middleware(
 app.add_middleware(JWTMiddleware)
 
 
-# Optional: Define a startup event (if needed, like for openapi modification)
-# @app.on_event("startup")
-# async def startup():
-#     openapi_schema = app.openapi()
-#     openapi_schema["components"]["securitySchemes"]["bearerAuth"] = {
-#         "type": "http",
-#         "scheme": "bearer",
-#         "bearerFormat": "JWT"
-#     }
-#     for path in openapi_schema["paths"].values():
-#         for method in path.values():
-#             method["security"] = [{"bearerAuth": []}]
-#     app.openapi_schema = openapi_schema
-
-
-
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     print('Validation Error ', exc.errors())
@@ -79,7 +64,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 
 
 
-@app.get('/ping')
+@app.get(f'{end_point_prefix}/ping')
 async def process_query():
     try:
         return JSONResponse(status_code=200, content={'data': "pong"})
@@ -95,7 +80,7 @@ route_files = [f for f in listdir(routes_dir) if isfile(join(routes_dir, f)) and
 for route_file in route_files:
     module_name = f"api.routers.{route_file[:-3]}"  # Strip ".py" extension
     route_module = importlib.import_module(module_name)
-    app.include_router(route_module.router)
+    app.include_router(route_module.router, prefix=end_point_prefix)
 
 
 
