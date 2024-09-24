@@ -13,3 +13,19 @@ export const AuthLogin = (body) => {
       body: body
     });
   };
+
+  export const SetPasswordApi = (body, token) => {
+    const url = endpoints.setpassword();
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}` 
+    };
+    
+    return sendRequest({
+      url,
+      headers,
+      method: "POST",
+      body: JSON.stringify(body) 
+    });
+  };
+  
