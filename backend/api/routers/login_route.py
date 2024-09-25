@@ -24,3 +24,7 @@ async def verify_invite(token:str):
 @router.post("/set_password", description="Endpoint to invite a user")
 async def set_user_password(body: SetPassword, current_user: dict = Depends(get_current_user)):
     return await set_new_password(body, current_user)
+
+@router.post("/forget_password", description="Endpoint for forget password")
+async def update_password(body: ForgetPasswordRequest):
+    return await forget_password(body)
