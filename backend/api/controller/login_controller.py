@@ -10,9 +10,76 @@ from util.mail_templates import *
 from configs.config import DOMAIN_WITH_URL
 from util.mailer import mailer
 import uuid
-import time 
+import time
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+async def admin_create_account(body):
+    """
+    Handles the creation of an admin account.
+
+    This function extracts the necessary details from the request body,
+    checks if an admin with the provided email already exists, encrypts
+    the password, and creates a new admin account if the email is unique.
+
+    Parameters:
+    - body: A request body containing the admin's email, password, first name, and last name.
+
+    Returns:
+    - A response object indicating the result of the account creation attempt.
+
+    Raises:
+    - HTTPException: If an unexpected error occurs during the account creation process.
+    """
+    logger.info("Starting signup process for Admin.")
+
+    # Extracting details from the body
+    email = body.email
+    password = body.password
+    first_name = body.first_name
+    last_name = body.last_name
+
+    logger.debug(f"Received signup request for email: {email}")
+
+    try:
+        # Generate a unique identifier for the admin
+        generated_uuid = str(uuid.uuid4())
+
+        # Check if the user already exists
+        user_detail = await User.check_if_user_exist(email)
+
+        if user_detail:
+            logger.warning(
+                f"Signup attempt failed: Admin with this email: {email} already exists.")
+            return send_response(
+                message=f"Admin with this email: {email} already exists, please sign in.",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Encrypt the password
+        pass_encrypt = pwd_context.encrypt(password)
+        logger.debug(f"Encrypted Password: {pass_encrypt}")
+
+        # Create the admin account
+        user_detail = await User.create_admin_or_user(email, pass_encrypt, first_name, last_name, generated_uuid)
+
+        logger.info(f"Admin successfully created: {email}")
+        return send_response({"email": email},  message="Admin created successfully", status_code=status.HTTP_201_CREATED)
+
+    except HTTPException as http_exc:
+        logger.error(
+            f"Error during admin account creation: {http_exc.status_code}: {http_exc.detail}")
+        raise http_exc
+
+    except Exception as e:
+        logger.error(
+            f"Unexpected error during admin account creation: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred while creating the admin account."
+        )
+
 
 async def login_user(body):
     """
@@ -38,9 +105,10 @@ async def login_user(body):
 
     # Check if the user exists
     user_detail = await User.check_if_user_exist(email)
-    
+
     if user_detail is None:
-        logger.warning(f"Login attempt failed: User with email {email} does not exist.")
+        logger.warning(
+            f"Login attempt failed: User with email {email} does not exist.")
         return send_response(
             message="User doesn't exist, please sign up.",
             status_code=status.HTTP_400_BAD_REQUEST
@@ -67,7 +135,8 @@ async def login_user(body):
         logger.info(f"Login successful for user: {email}")
         return send_response(response_data, message="User logged in successfully", status_code=status.HTTP_200_OK)
 
-    logger.info(f"Login attempt failed: Password didn't match for user {email}.")
+    logger.info(
+        f"Login attempt failed: Password didn't match for user {email}.")
     return send_response(
         message="Password didn't match, please try again!",
         status_code=status.HTTP_400_BAD_REQUEST
@@ -75,16 +144,34 @@ async def login_user(body):
 
 
 async def send_invite_user(body, current_user):
+    """
+    Handles the process of inviting a new user.
+
+    This function extracts the necessary details from the request body,
+    checks if a user with the provided email already exists, hashes the email,
+    creates an invitation, generates a verification URL, and sends an invitation
+    email to the user. If the user already exists or an error occurs during the
+    process, appropriate responses are returned.
+
+    Parameters:
+    - body: A request body containing the user's email, first name, and last name.
+    - current_user: The current authenticated user who is sending the invite.
+
+    Returns:
+    - A response object indicating the result of the invitation process.
+
+    """
     email = body.email
     first_name = body.first_name
     last_name = body.last_name
+    role = body.role
     logger.info(f"Starting invite process for user: {email}")
     print("current_user::", current_user)
 
     try:
         # Check if the user exists
         user_detail = await User.check_if_user_exist(email)
-        
+
         if user_detail:
             logger.warning(f"User with this email {email} already exists.")
             return send_response(
@@ -96,10 +183,10 @@ async def send_invite_user(body, current_user):
         hashed_email = pwd_context.hash(email, "bcrypt")
 
         # Create an invitation
-        user_detail = await User.create_invitation(email, first_name, last_name, hashed_email, current_user['id'])
+        user_detail = await User.create_invitation(email, first_name, last_name, hashed_email, current_user['id'], role)
 
         # Generate the verification URL
-        verify_url = f"{DOMAIN_WITH_URL}/verify_invited_user?token={hashed_email}"
+        verify_url = f"{DOMAIN_WITH_URL}?token={hashed_email}"
         print("verify_url:::::", verify_url)
         try:
             email_body = ACCEPT_INVITATION.format(verify_url=verify_url)
@@ -109,10 +196,12 @@ async def send_invite_user(body, current_user):
 
         # Send the email
         try:
-            mailer.send_email_with_smtp(email, "Accept Invitation For Tech Translate", email_body)
+            mailer.send_email_with_smtp(
+                email, "Accept Invitation For Tech Translate", email_body)
             logger.info(f"Email sent successfully to {email}")
         except Exception as email_error:
-            logger.error(f"Failed to send email to {email}: {str(email_error)}")
+            logger.error(
+                f"Failed to send email to {email}: {str(email_error)}")
             return send_response(
                 message="Failed to send email invitation.",
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -122,7 +211,8 @@ async def send_invite_user(body, current_user):
         return send_response(user_detail, message="User Invited successfully", status_code=status.HTTP_200_OK)
 
     except Exception as e:
-        logger.error(f"An error occurred during the invitation process for {email}: {str(e)}")
+        logger.error(
+            f"An error occurred during the invitation process for {email}: {str(e)}")
         return send_response(
             message="An error occurred while inviting the user.",
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -130,8 +220,22 @@ async def send_invite_user(body, current_user):
 
 
 async def verify_user_invitation(token):
+    """
+    Verifies a user's invitation token.
+
+    This function checks the validity of the provided token, verifies the 
+    associated email, checks for token expiration, and creates a new user 
+    account if the token is valid. It returns appropriate responses based 
+    on the verification outcome.
+
+    Parameters:
+    - token: The invitation token to be verified.
+
+    Returns:
+    - A response object indicating the result of the verification process.
+    """
     if not token:
-         return send_response(
+        return send_response(
             message="Verification key is invaild",
             status_code=status.HTTP_400_BAD_REQUEST
         )
@@ -159,19 +263,35 @@ async def verify_user_invitation(token):
     generated_uuid = str(uuid.uuid4())
     # Create JWT token
     jwt_token = await JWTConfig.create_jwt_token(generated_uuid)
-    logger.info(f"User succesfully verified: {invitated_user_details['email']}")
-    res = await User.create_user(invitated_user_details['email'],invitated_user_details['first_name'], invitated_user_details['last_name'], generated_uuid)
+    logger.info(
+        f"User succesfully verified: {invitated_user_details['email']}")
+    res = await User.create_user(invitated_user_details['email'], invitated_user_details['first_name'], invitated_user_details['last_name'], generated_uuid, invitated_user_details['role'])
     print("res:::", res)
-    
+
     response_data = {
         "Token": jwt_token,
         "email": invitated_user_details['email'],
-        "is_verified":True
+        "is_verified": True
     }
 
     return send_response(response_data, message="User verified successfully", status_code=status.HTTP_200_OK)
 
+
 async def set_new_password(body, current_user):
+    """
+    Sets a new password for the current user.
+
+    This function extracts the new password from the request body, verifies if the user exists,
+    hashes the new password, and updates the user's password in the database. It returns an 
+    appropriate response based on the outcome of the password update.
+
+    Parameters:
+    - body: A request body containing the new password.
+    - current_user: The current authenticated user who is setting the new password.
+
+    Returns:
+    - A response object indicating the result of the password update process.
+    """
     password = body.password
     print("current_user::", current_user)
     email = current_user['email']
@@ -185,8 +305,8 @@ async def set_new_password(body, current_user):
             message="User not exist",
             status_code=status.HTTP_400_BAD_REQUEST
         )
-    
+
     password_hashed = pwd_context.hash(password, "bcrypt")
     res = await User.set_user_password(email, password_hashed)
-    
+
     return send_response(user_detail, message="Password changed successfully", status_code=status.HTTP_200_OK)

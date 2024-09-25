@@ -23,6 +23,7 @@ async def lifespan(app: FastAPI):
     # Startup event
     await mysql_connection.init_pool()  # Ensure the pool is initialized
     await mysql_connection.check_connection()
+    await mysql_connection.setup_database_and_tables()
     yield
     # No specific shutdown event needed for now
 
