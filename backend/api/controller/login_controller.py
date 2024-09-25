@@ -12,6 +12,7 @@ from util.mailer import mailer
 import uuid
 import time
 
+from api.handlers.validators import validate_email
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
@@ -39,7 +40,9 @@ async def admin_create_account(body):
     password = body.password
     first_name = body.first_name
     last_name = body.last_name
-
+    is_email_valid = validate_email(email)
+    if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
     logger.debug(f"Received signup request for email: {email}")
 
     try:
@@ -102,6 +105,10 @@ async def login_user(body):
     password = body.password
 
     logger.debug(f"Received login request for email: {email}")
+
+    is_email_valid = validate_email(email)
+    if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
 
     # Check if the user exists
     user_detail = await User.check_if_user_exist(email)
@@ -170,6 +177,10 @@ async def send_invite_user(body, current_user):
     print("current_user::", current_user)
 
     try:
+        is_email_valid = validate_email(email)
+        if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
+
         # Check if the user exists
         user_detail = await User.check_if_user_exist(email)
 
@@ -297,6 +308,9 @@ async def set_new_password(body, current_user):
     print("current_user::", current_user)
     email = current_user['email']
 
+    is_email_valid = validate_email(email)
+    if not is_email_valid:
+        return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
     # Check if the user exists
     user_detail = await User.check_if_user_exist(email)
 
@@ -333,6 +347,10 @@ async def forget_password(body):
         old_password = body.old_password
         new_password = body.new_password
 
+        is_email_valid = validate_email(email)
+        if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
+        
         # Check if the user exists
         user_detail = await User.check_if_user_exist(email)
 

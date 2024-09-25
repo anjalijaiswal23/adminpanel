@@ -88,4 +88,5 @@ for route_file in route_files:
 if __name__ == "__main__":
     # Use this instead of uvicorn.run
     import os
+    print("::::::::::::Server successfully started::::::::::")
     os.system("uvicorn main:app --host 0.0.0.0 --port 5050 --reload")
