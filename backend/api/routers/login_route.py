@@ -5,6 +5,10 @@ from api.schemas.login import *
 from api.middlewares.jwt_middleware import get_current_user
 router = APIRouter(tags=["Login"])
 
+@router.post("/admin_signup", description="Endpoint for admin signup")
+async def admin_signup(body: AdminSignupRequest):
+    return await admin_create_account(body)
+
 @router.post("/login", description="Endpoint for login")
 async def login(body: LoginRequest):
     return await login_user(body)

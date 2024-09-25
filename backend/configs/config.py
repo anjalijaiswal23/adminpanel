@@ -28,5 +28,12 @@ JWT_EXPIRATION_TIME_IN_DAY = 2
 JWT_SECRET_KEY = "qwertyuiopasdfghjklzxcvbnm"
 
 
-DOMAIN_WITH_URL = "https://t9g91z87-5050.inc1.devtunnels.ms/backend/api/v1"
-# DOMAIN_WITH_URL = "http://35.233.192.22/backend/api/v1/"
+DOMAIN_WITH_URL = "http://35.233.192.22/set_password"
+
+
+#Admin User credentials
+ADMIN_EMAIL = 'anant.yadav@w3villa.com'
+ADMIN_FIRST_NAME = 'Anant'
+ADMIN_LAST_NAME = 'Yadav'
+ADMIN_PASSWORD = '$2b$12$UG/YAChwcE3g3./ong.VRe1nHN/zgvjc9Fqr3LE0VMRmYPLMYsxv2'
+ADMIN_ROLE = 'ADMIN'
