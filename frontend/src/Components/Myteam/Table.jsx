@@ -1,11 +1,22 @@
-import React from 'react';
-
+// Table.js
+import React, { useState } from 'react';
+import InviteModal from './InviteModal';
 const Table = ({ headers, data }) => {
+  const [modalShow, setModalShow] = useState(false);
+
+  const handleInvite = () => {
+    // Logic to send the invite
+    console.log("Invite sent!");
+    setModalShow(false);
+  };
+
   return (
     <div className="table-container">
       <div className="table-header">
         <h2>My Team</h2>
-        <button className="invite-button">+ Invite</button>
+        <button className="invite-button" onClick={() => setModalShow(true)}>
+          + Invite
+        </button>
       </div>
       <table className="custom-table">
         <thead>
@@ -25,6 +36,13 @@ const Table = ({ headers, data }) => {
           ))}
         </tbody>
       </table>
+
+      {/* Invite Modal */}
+      <InviteModal
+        show={modalShow}
+        onHide={() => setModalShow(false)}
+        onInvite={handleInvite}
+      />
     </div>
   );
 };
