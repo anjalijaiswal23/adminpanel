@@ -12,6 +12,7 @@ from util.mailer import mailer
 import uuid
 import time
 
+from api.handlers.validators import validate_email
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
@@ -39,7 +40,9 @@ async def admin_create_account(body):
     password = body.password
     first_name = body.first_name
     last_name = body.last_name
-
+    is_email_valid = validate_email(email)
+    if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
     logger.debug(f"Received signup request for email: {email}")
 
     try:
@@ -103,6 +106,10 @@ async def login_user(body):
 
     logger.debug(f"Received login request for email: {email}")
 
+    is_email_valid = validate_email(email)
+    if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
+
     # Check if the user exists
     user_detail = await User.check_if_user_exist(email)
 
@@ -110,6 +117,7 @@ async def login_user(body):
         logger.warning(
             f"Login attempt failed: User with email {email} does not exist.")
         return send_response(
+            success = True,
             message="User doesn't exist, please sign up.",
             status_code=status.HTTP_400_BAD_REQUEST
         )
@@ -169,6 +177,10 @@ async def send_invite_user(body, current_user):
     print("current_user::", current_user)
 
     try:
+        is_email_valid = validate_email(email)
+        if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
+
         # Check if the user exists
         user_detail = await User.check_if_user_exist(email)
 
@@ -296,6 +308,9 @@ async def set_new_password(body, current_user):
     print("current_user::", current_user)
     email = current_user['email']
 
+    is_email_valid = validate_email(email)
+    if not is_email_valid:
+        return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
     # Check if the user exists
     user_detail = await User.check_if_user_exist(email)
 
@@ -310,3 +325,73 @@ async def set_new_password(body, current_user):
     res = await User.set_user_password(email, password_hashed)
 
     return send_response(user_detail, message="Password changed successfully", status_code=status.HTTP_200_OK)
+
+
+async def forget_password(body):
+    """
+    Handles the process of changing a user's password.
+
+    This function validates the provided email, old password, and new password,
+    checks if the user exists, verifies the old password, and updates the user's
+    password if all validations pass. It returns appropriate responses based on
+    the outcome of the password change process.
+
+    Parameters:
+    - body: A request body containing the user's email, old password, and new password.
+
+    Returns:
+    - A response object indicating the result of the password change process.
+    """
+    try:
+        email = body.email
+        old_password = body.old_password
+        new_password = body.new_password
+
+        is_email_valid = validate_email(email)
+        if not is_email_valid:
+            return send_response(message="Invalid email address.",status_code=status.HTTP_400_BAD_REQUEST)
+        
+        # Check if the user exists
+        user_detail = await User.check_if_user_exist(email)
+
+        if user_detail is None:
+            logger.warning(f"User does not exist")
+            return send_response(
+                message="User does not exist",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Verify the old password
+        if not pwd_context.verify(old_password, user_detail['password']):
+            return send_response(
+                message="Your old password is incorrect.",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Check if the new password is the same as the old password
+        if old_password == new_password:
+            return send_response(
+                message="Your old password and new password should not be the same.",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Hash the new password
+        new_password_hashed = pwd_context.hash(new_password, "bcrypt")
+        res = await User.set_user_password(email, new_password_hashed)
+        logger.info(f"Password changed successfully for user: {email}")
+
+        return send_response(res, message="Password changed successfully", status_code=status.HTTP_200_OK)
+    
+    except ValidationError as ve:
+        logger.error(f"Validation error: {ve}")
+        return send_response(
+            message="Invalid input data.",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
+        )
+    
+    except Exception as e:
+        logger.error(f"An error occurred while changing password for {email}: {str(e)}")
+        return send_response(
+            message="An error occurred while changing the password.",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

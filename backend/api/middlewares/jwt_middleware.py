@@ -20,14 +20,15 @@ class JWTMiddleware(BaseHTTPMiddleware):
         Main middleware function that intercepts incoming requests, verifies JWT tokens, 
         fetches user information, and attaches the user data to the request.
         """
-        logger.info(f"Processing request path: {request.url.path}")
-
+        full_path = request.url.path
+        logger.info(f"Processing request path: {full_path}")
         # List of paths to bypass JWT validation
-        exempt_paths = ["/ping", "/login", "/signup", "/verify_invited_user", "/admin_signup"]
+        exempt_paths = ["/ping", "/login", "/signup", "/verify_invited_user", "/admin_signup", "/forget_password"]
 
         print("request.url.path::::::::::::", request.url.path)
         
-        is_exempt = request.url.path[len("/backend/api/v1"):] in exempt_paths
+        # is_exempt = request.url.path[len("/backend/api/v1"):] in exempt_paths
+        is_exempt = any(full_path.endswith(exempt) for exempt in exempt_paths)
         print("is_exempt::", is_exempt)
         
         # Check if the current request path is exempt from token validation

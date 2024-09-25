@@ -32,3 +32,8 @@ class VerifyInvitedUser(BaseModel):
 
 class SetPassword(BaseModel):
     password: str
+
+class ForgetPasswordRequest(BaseModel):
+    email: str
+    old_password: str
+    new_password: str
