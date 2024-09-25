@@ -6,6 +6,8 @@
   align-items: center;
   background: linear-gradient(to bottom, white, #f3e8ff);
   text-align: center;
+  width: calc(100% - 250px);
+  margin-left: 250px;
 
   .heading {
     font-size: 2rem;
@@ -44,4 +46,54 @@
     font-size: 0.875rem;
     color: #7a7a7a;
   }
+}
+
+
+
+
+
+.upload-modal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.upload-container {
+  background-color: white;
+  text-align: center;
+}
+
+.upload-title {
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.highlight {
+  color: #8a2be2;
+}
+
+.upload-button {
+  background-color: #8a2be2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: #7a1fd1;
+  }
+}
+
+.upload-icon {
+  margin-left: 8px;
+}
+
+.upload-subtitle {
+  margin-top: 16px;
+  color: #666;
+  font-size: 14px;
 }

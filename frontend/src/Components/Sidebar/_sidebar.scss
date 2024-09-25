@@ -1,0 +1,47 @@
+$background-color: #FAFAFA;
+$white-color: #fff;
+$sidebar-width: 250px;
+
+
+.navbar {
+  background: $background-color;
+  height: 80px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: calc(100% - 250px);
+  margin-left: 250px;
+}
+
+.nav-icon {
+  margin-left: 2rem;
+  font-size: 2rem;
+  height: 80px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  color:#7E7E7E;
+  text-decoration: none;
+}
+
+.sidebar-nav {
+  background: $background-color;
+  width: $sidebar-width;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: -100%;
+  transition: 0.5s;
+  z-index: 10;
+
+  &.active {
+    left: 0;
+  }
+}
+
+.sidebar-wrap {
+  width: 100%;
+  background-color: #FFFFFF;
+}
