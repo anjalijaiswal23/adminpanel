@@ -8,14 +8,14 @@
 // pdf.scss
 @import 'Components/FileViewer/_pdfeditor';
 
-@import 'Components/upload/_admin';
-
 // pdf.scss
 @import 'Components/Sidebar/_sidebar';
 
 // pdf.scss
 @import 'Components/Myteam/_team';
 
+// pdf.scss
+@import 'Components/Myteam/_invite';
 .Toastify__toast--info {
     border-left: 6px solid #1f94ff;
   }
@@ -53,3 +53,20 @@
     font-size: 16px;
     font-weight: 600;
   }
+  
+.app-wraper{
+  width: calc(100% - 250px);
+  margin-left: 250px; 
+}
+
+.header-wrap{
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.main-parent-collapsed{
+  width: 100%;
+  margin-left: 0px; 
+  transition: 0.5s;
+}

@@ -28,4 +28,20 @@ export const AuthLogin = (body) => {
       body: JSON.stringify(body) 
     });
   };
+
+  export const InviteUserApi = (body, token) => {
+    const url = endpoints.InviteUser();  // Ensure this returns a valid URL
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    };
+    
+    return sendRequest({
+      url,
+      headers,
+      method: "POST",
+      body: JSON.stringify(body),  // Convert body to JSON string
+    });
+  };
+  
   

@@ -4,7 +4,7 @@ import styled from 'styled-components';
 
 const SidebarLink = styled(Link)`
   display: flex;
-  color: #e1e9fc;
+  color: #717171;
   justify-content: space-between;
   align-items: center;
   padding: 20px;
@@ -14,7 +14,7 @@ const SidebarLink = styled(Link)`
   font-size: 18px;
 
   &:hover {
-    background: #252831;
+    background: #F1E3FF;
     border-left: 4px solid #632ce4;
     cursor: pointer;
   }

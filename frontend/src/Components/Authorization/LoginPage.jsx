@@ -28,7 +28,7 @@ const LoginPage = () => {
       }));
 
         ToastManager.success(response.message);
-        navigate('/upload');
+        navigate('/team');
       } else {
         ToastManager.error(response.message);
       }

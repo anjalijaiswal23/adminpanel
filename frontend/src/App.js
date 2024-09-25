@@ -9,8 +9,7 @@ import { ToastContainer } from 'react-toastify';
 import RequireAuth from './Components/Authorization/RequireAuth';
 import { checkAuth } from './Components/Utils/Auth';
 import SetPassword from './Components/Authorization/SetPassword';
-import AdminPanel from './Components/upload/AdminPanel';
-import Sidebar from './Components/Sidebar/Sidebar';
+
 import Home from './Pages/Home';
 import Layout from './Layout/Layout';
 import Pagenotfound from './Components/Shared/Pagenotfound';
@@ -20,6 +19,14 @@ const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
+  },
+  {
+    path: "/set_password",
+    element: <SetPassword />,
+  },
+  {
+    path: "/edit-pdf",
+    element:   <PDFEditor />,
   },
   {
     path: "/",
@@ -49,59 +56,10 @@ const router = createBrowserRouter([
 function App() {
   return (
     <div className="App">
+       <ToastContainer />
       <RouterProvider router={router} />
     </div>
   );
 }
-// const App = () => {
-//   const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-//   useEffect(() => {
-//     const verifyAuth = async () => {
-//       const loggedIn = await checkAuth();
-//       setIsAuthenticated(loggedIn);
-//     };
-
-//     verifyAuth();
-//   }, []);
-
-//   return (
-//     <Router>
-//       <div className="App">
-//         <ToastContainer />
-//         <Sidebar />
-//         <Routes>
-//           <Route path="/" element={isAuthenticated ? <Navigate to="/upload" /> : <LoginPage />} />
-
-//           <Route
-//             path="/upload"
-//             element={
-//               <RequireAuth>
-//                 {/* <Sidebar/> */}
-//                 <PDFUploader />
-//               </RequireAuth>
-//             }
-//           />
-//           <Route
-//             path="/set_password"
-//             element={
-//               <RequireAuth>
-//                 <SetPassword />
-//               </RequireAuth>
-//             }
-//           />
-//           <Route
-//             path="/edit-pdf"
-//             element={
-//               <RequireAuth>
-//                 <PDFEditor />
-//               </RequireAuth>
-//             }
-//           />
-//         </Routes>
-//       </div>
-//     </Router>
-//   );
-// };
 
 export default App;

@@ -1,7 +1,7 @@
-$background-color: #15171c;
+$background-color: #FAFAFA;
 $white-color: #fff;
 $sidebar-width: 250px;
-$transition-time: 350ms;
+
 
 .navbar {
   background: $background-color;
@@ -9,6 +9,8 @@ $transition-time: 350ms;
   display: flex;
   justify-content: flex-start;
   align-items: center;
+  width: calc(100% - 250px);
+  margin-left: 250px;
 }
 
 .nav-icon {
@@ -18,7 +20,7 @@ $transition-time: 350ms;
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  color: $white-color;
+  color:#7E7E7E;
   text-decoration: none;
 }
 
@@ -31,7 +33,7 @@ $transition-time: 350ms;
   position: fixed;
   top: 0;
   left: -100%;
-  transition: $transition-time;
+  transition: 0.5s;
   z-index: 10;
 
   &.active {
@@ -41,4 +43,5 @@ $transition-time: 350ms;
 
 .sidebar-wrap {
   width: 100%;
+  background-color: #FFFFFF;
 }

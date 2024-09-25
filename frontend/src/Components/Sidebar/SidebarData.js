@@ -18,11 +18,6 @@ export const SidebarData = [
     // ]
   },
   {
-    title: 'View History',
-    path: '/view_history',
-    icon: <FontAwesomeIcon icon={faFileAlt} />,
-  },
-  {
     title: 'My Documents',
     path: '/upload',
     icon: <FontAwesomeIcon icon={faCartPlus} />
