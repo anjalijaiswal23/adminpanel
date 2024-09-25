@@ -1,4 +1,4 @@
-const baseUrl = window.location.origin;
+const baseUrl = "https://r7fqkxkf-5050.inc1.devtunnels.ms"
 const apiUrl = `${baseUrl}/backend/api/v1`;
 
 // Endpoints for all the REST APIs

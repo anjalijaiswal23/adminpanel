@@ -6,6 +6,8 @@
   align-items: center;
   background: linear-gradient(to bottom, white, #f3e8ff);
   text-align: center;
+  width: calc(100% - 250px);
+  margin-left: 250px;
 
   .heading {
     font-size: 2rem;

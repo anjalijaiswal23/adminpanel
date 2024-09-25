@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUpload,faBars } from '@fortawesome/free-solid-svg-icons'; // or '@fortawesome/free-regular-svg-icons' if you need a regular icon
-
+import { faUpload, faBars } from '@fortawesome/free-solid-svg-icons'; 
 import PDFUploader from './PDFUploader';
-
+import { SidebarData } from '../Sidebar/SidebarData';
 const AdminPanel = () => {
   const [drawerPos, setDrawerPos] = useState(1);
   const [selectedComponent, setSelectedComponent] = useState("upload");
@@ -13,7 +12,7 @@ const AdminPanel = () => {
   };
 
   const handleComponentChange = (component) => {
-    setSelectedComponent(component); 
+    setSelectedComponent(component);
   };
 
   let drawerClass = [];
@@ -37,25 +36,44 @@ const AdminPanel = () => {
       case 'delete':
         return <p>Delete Content Here</p>;
       default:
-        return <p>tloremque hic.</p>; // Default content
+        return <p>Default Content Here</p>;
     }
   };
+
+  const sidebarData = SidebarData(); // Fetching the sidebar data
 
   return (
     <div className="App">
       <navbar>
-        <i className="material-icons" onClick={handleDrawer}><FontAwesomeIcon icon={faBars} /></i>
+        <i className="material-icons" onClick={handleDrawer}>
+          <FontAwesomeIcon icon={faBars} />
+        </i>
       </navbar>
       <aside className={drawerClass.join(" ")}>
         <ul>
-          <li onClick={() => handleComponentChange('upload')}><div className='icon'><FontAwesomeIcon icon={faUpload} /></div><span>Upload</span></li>
-          <li onClick={() => handleComponentChange('admin')}><div className='icon'><FontAwesomeIcon icon={faUpload} /></div><span>Admin</span></li>
-          <li onClick={() => handleComponentChange('teamInvite')}><div className='icon'><FontAwesomeIcon icon={faUpload} /></div><span>Team Invite</span></li>
-          <li onClick={() => handleComponentChange('delete')}><div className='icon'><FontAwesomeIcon icon={faUpload} /></div><span>Delete</span></li>
+          {sidebarData.map((item, index) => (
+            <li key={index}>
+              <div onClick={() => handleComponentChange(item.path)} className="menuItem">
+                <div className="icon">
+                  <img src={item.icon} alt={`${item.name} icon`} />
+                </div>
+                <span>{item.name}</span>
+              </div>
+              {item.subMenu && (
+                <ul className="subMenu">
+                  {item.subMenu.map((subItem, subIndex) => (
+                    <li key={subIndex} onClick={() => handleComponentChange(subItem.path)}>
+                      <span>{subItem.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
         </ul>
       </aside>
       <main className={mainClass.join(" ")}>
-        {renderContent()} 
+        {renderContent()}
       </main>
     </div>
   );

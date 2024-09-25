@@ -10,8 +10,11 @@
 
 @import 'Components/upload/_admin';
 
+// pdf.scss
+@import 'Components/Sidebar/_sidebar';
 
-
+// pdf.scss
+@import 'Components/Myteam/_team';
 
 .Toastify__toast--info {
     border-left: 6px solid #1f94ff;
