@@ -32,7 +32,7 @@ class JWTMiddleware(BaseHTTPMiddleware):
         # is_exempt = any(full_path.endswith(exempt) for exempt in exempt_paths)
         # print("is_exempt::", is_exempt)
 
-        cleaned_path = full_path.replace("/backend/api/v1", "")
+        cleaned_path = full_path.replace("/api/v1", "")
         is_exempt = cleaned_path in exempt_paths
         print("is_exempt::", is_exempt)
 
