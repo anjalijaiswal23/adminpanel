@@ -5,3 +5,7 @@
 
 # Ignore __pycache__ directories from all directories
 __pycache__/
+**/__pycache__/
+
+
+**/package-lock.json
