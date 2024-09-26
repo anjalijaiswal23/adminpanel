@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 from api.middlewares.jwt_middleware import JWTMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 
-end_point_prefix = "/backend/api/v1"
+end_point_prefix = "/api/v1"
 # Import MySQLConnection
 from util.mysql_connection import mysql_connection
 
